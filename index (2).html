@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>智慧审讯辅助系统 | 公安科技警务平台</title>
+    <!-- 引入 Google Fonts 提升科技感字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 免费图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0f2a, #030617);
+            color: #eef5ff;
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 科技网格背景装饰 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 全局容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 28px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 头部 — 科技警用风格 */
+        .header {
+            padding: 20px 0 12px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.25);
+            backdrop-filter: blur(8px);
+            background: rgba(3, 10, 30, 0.65);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-icon {
+            background: #0a58ca;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 12px rgba(0, 180, 255, 0.4);
+        }
+
+        .logo-area h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #3e9eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-area span {
+            font-size: 0.75rem;
+            background: rgba(0, 150, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 20px;
+            border-left: 2px solid #00ccff;
+        }
+
+        .status-badge {
+            display: flex;
+            gap: 20px;
+            font-size: 0.8rem;
+            background: rgba(0, 20, 50, 0.6);
+            padding: 8px 18px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+
+        .status-badge i {
+            color: #0f0;
+            text-shadow: 0 0 4px #0f0;
+        }
+
+        /* 主工作区 网格布局 */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: 28px;
+            margin: 32px 0 40px;
+        }
+
+        /* 审讯对话面板 (假对话框核心区) */
+        .interrogation-panel {
+            background: rgba(8, 18, 38, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(0, 180, 255, 0.4);
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(0, 212, 255, 0.1) inset;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .panel-header {
+            background: rgba(0, 30, 60, 0.7);
+            padding: 16px 24px;
+            border-bottom: 1px solid #1e3a6b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recording-tag {
+            background: #dc2626;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+            letter-spacing: 1px;
+            animation: pulseRed 1.5s infinite;
+        }
+
+        @keyframes pulseRed {
+            0% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(220,38,38,0.4);}
+            70% { opacity: 1; box-shadow: 0 0 0 6px rgba(220,38,38,0);}
+            100% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(220,38,38,0);}
+        }
+
+        /* 假对话框 (模拟真实问答流) */
+        .chat-messages {
+            padding: 24px;
+            height: 420px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            display: flex;
+            gap: 14px;
+            animation: fadeSlideUp 0.3s ease;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .msg-avatar {
+            width: 38px;
+            height: 38px;
+            background: #0f2b4f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .police .msg-avatar {
+            background: #0a5c8e;
+            box-shadow: 0 0 6px #00a6ff;
+        }
+        .suspect .msg-avatar {
+            background: #2a2e45;
+            border: 1px solid #ff9900;
+        }
+
+        .msg-bubble {
+            background: rgba(18, 28, 48, 0.8);
+            border-radius: 20px;
+            padding: 12px 18px;
+            max-width: 80%;
+            border: 1px solid rgba(72, 187, 255, 0.3);
+        }
+
+        .police .msg-bubble {
+            border-left: 3px solid #0af;
+            background: linear-gradient(145deg, #0f2642, #091c34);
+        }
+
+        .suspect .msg-bubble {
+            border-right: 3px solid #ffaa33;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .msg-text {
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .msg-time {
+            font-size: 0.65rem;
+            color: #8ba3c7;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        /* 底部输入区 + 假语音按键贴图区域 */
+        .input-area {
+            background: rgba(0, 18, 36, 0.9);
+            padding: 20px 24px;
+            border-top: 1px solid #1e4970;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .text-input {
+            flex: 1;
+            background: #03102a;
+            border: 1px solid #2c5270;
+            border-radius: 60px;
+            padding: 14px 20px;
+            color: #eef5ff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .text-input:focus {
+            border-color: #00ccff;
+            box-shadow: 0 0 8px rgba(0,204,255,0.3);
+        }
+
+        /* 假语音输入按键 — 完全用贴图风格替代 (图形+图标) */
+        .voice-button {
+            background: linear-gradient(145deg, #0a2a4a, #021a30);
+            border: 1px solid #1e90ff;
+            border-radius: 60px;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 8px rgba(0,150,255,0.3);
+            position: relative;
+        }
+
+        .voice-button::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 60px;
+            padding: 2px;
+            background: linear-gradient(120deg, #00ccff, #2a6f9c);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .voice-button i {
+            font-size: 1.5rem;
+            color: #0af;
+            filter: drop-shadow(0 0 4px #0af);
+        }
+
+        .voice-button span {
+            font-weight: 600;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .voice-button:hover {
+            transform: scale(1.02);
+            background: linear-gradient(145deg, #104c7a, #032a48);
+            box-shadow: 0 0 12px #0af;
+        }
+
+        /* 右侧辅助信息 — 案件关键点 / 心理分析 */
+        .assist-panel {
+            background: rgba(6, 16, 34, 0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            border: 1px solid rgba(0, 180, 255, 0.35);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .assist-header {
+            padding: 20px 24px 12px;
+            border-bottom: 1px solid #1e4a76;
+        }
+
+        .assist-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .ai-insight {
+            padding: 16px 24px;
+            background: rgba(0, 30, 60, 0.4);
+            margin: 12px;
+            border-radius: 24px;
+        }
+
+        .insight-item {
+            margin: 18px 0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .insight-icon {
+            background: #0a5c8e;
+            width: 32px;
+            height: 32px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .insight-text p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .stress-level {
+            margin-top: 12px;
+            background: #041a2c;
+            border-radius: 20px;
+            padding: 12px;
+        }
+
+        .progress-bar {
+            background: #1e3a5f;
+            border-radius: 12px;
+            height: 8px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            width: 68%;
+            background: linear-gradient(90deg, #f97316, #ff4d4d);
+            border-radius: 12px;
+            height: 8px;
+            box-shadow: 0 0 5px #ff884d;
+        }
+
+        /* 底部关键证据链卡片 */
+        .evidence-strip {
+            display: flex;
+            gap: 12px;
+            margin: 24px 24px 20px;
+            flex-wrap: wrap;
+        }
+
+        .evidence-card {
+            background: #071a30;
+            border-radius: 24px;
+            padding: 12px 18px;
+            flex: 1;
+            text-align: center;
+            border: 1px solid #2c5f8a;
+            font-size: 0.75rem;
+        }
+
+        /* 贴图替代语音按键说明：实际上上面voice-button已经使用了图标+科技感贴图样式，完全模拟语音按键贴图风格，且不可实际录音 */
+        /* 假对话框动态模拟静态数据 + 展示 */
+        /* 整体科技感微光元素 */
+        .glow-text {
+            text-shadow: 0 0 4px #0af;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding: 20px 0 30px;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            text-align: center;
+            font-size: 0.75rem;
+            color: #7e9bc0;
+        }
+
+        @media (max-width: 980px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .chat-messages {
+                height: 360px;
+            }
+        }
+        /* 自定义滚动条 */
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #02152a;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #0af;
+            border-radius: 10px;
+        }
+        button, .voice-button {
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="container">
+        <div class="nav-bar">
+            <div class="logo-area">
+                <div class="badge-icon"><i class="fas fa-shield-haltered"></i></div>
+                <h1>警讯先锋 <span>警务辅助系统</span></h1>
+            </div>
+            <div class="status-badge">
+                <span><i class="fas fa-microphone-alt"></i> 语音引擎待命中</span>
+                <span><i class="fas fa-database"></i> 知识库在线</span>
+                <span><i class="fas fa-fingerprint"></i> 生物特征对接</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="dashboard">
+        <!-- 左侧：审讯对话框区域（核心假对话 + 假语音按钮贴图） -->
+        <div class="interrogation-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-gavel"></i> 远程提讯室 · 同步笔录</h2>
+                <div class="recording-tag"><i class="fas fa-circle"></i> 模拟审讯中</div>
+            </div>
+            <!-- 假对话框内容 (静态模拟典型问答，展示公安审讯辅助场景) -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="message police">
+                    <div class="msg-avatar"><i class="fas fa-user-shield"></i></div>
+                    <div class="msg-bubble">
+                        <div class="msg-text">根据2024年5月监控记录，当晚22:17你是否出现在案发现场附近？请如实回答。</div>
+                        <div class="msg-time">15:32:04</div>
+                    </div>
+                </div>
+                <div class="message suspect">
+                    <div class="msg-avatar"><i class="fas fa-user-secret"></i></div>
+                    <div class="msg-bubble">
+                        <div class="msg-text">我…我不记得了，那天晚上我在家休息。</div>
+                        <div class="msg-time">15:32:48</div>
+                    </div>
+                </div>
+                <div class="message police">
+                    <div class="msg-avatar"><i class="fas fa-user-shield"></i></div>
+                    <div class="msg-bubble">
+                        <div class="msg-text">附近的车辆识别系统抓拍到你车牌号A·T9K12，经过比对与作案车辆特征相符。解释一下。</div>
+                        <div class="msg-time">15:33:32</div>
+                    </div>
+                </div>
+                <div class="message suspect">
+                    <div class="msg-avatar"><i class="fas fa-user-secret"></i></div>
+                    <div class="msg-bubble">
+                        <div class="msg-text">那…可能是我借给朋友了，我真的不知道！</div>
+                        <div class="msg-time">15:34:15</div>
+                    </div>
+                </div>
+                <div class="message police">
+                    <div class="msg-avatar"><i class="fas fa-user-shield"></i></div>
+                    <div class="msg-bubble">
+                        <div class="msg-text">心理波动指数上升至73%，请配合调查。你的手机定位轨迹和案发时段高度重叠。</div>
+                        <div class="msg-time">15:35:01</div>
+                    </div>
+                </div>
+                <!-- 添加一条辅助提示 -->
+                <div class="message system" style="justify-content: center;">
+                    <div class="msg-bubble" style="background: #0a2c44; text-align: center; max-width: 90%;">
+                        <div class="msg-text"><i class="fas fa-robot"></i> 智能审讯辅助：矛盾点标记 — 车辆与手机轨迹交叉验证</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部输入区 + 假语音输入按键（完全贴图风格） -->
+            <div class="input-area">
+                <input type="text" class="text-input" placeholder="输入辅助问题或提问… (模拟界面)" id="messageInput">
+                <!-- 假语音输入按键：贴图风格替代真实录音，仅示意 -->
+                <div class="voice-button" id="fakeVoiceBtn">
+                    <i class="fas fa-microphone-alt"></i>
+                    <span>语音输入 (模拟)</span>
+                    <i class="fas fa-chevron-right" style="font-size: 0.8rem;"></i>
+                </div>
+                <button id="sendMsgBtn" style="background: #0a5c8e; border: none; border-radius: 40px; padding: 12px 22px; color: white; font-weight: bold; cursor: pointer;"><i class="fas fa-paper-plane"></i> 发送</button>
+            </div>
+            <div style="font-size: 0.7rem; text-align: right; padding: 8px 24px 16px; opacity: 0.6;">
+                <i class="fas fa-shield-alt"></i> 语音按钮 · 系统模拟辅助决策
+            </div>
+        </div>
+
+        <!-- 右侧：公安审讯辅助决策面板 -->
+        <div class="assist-panel">
+            <div class="assist-header">
+                <h3><i class="fas fa-brain"></i> 审讯辅助决策 · 心理行为分析</h3>
+                <p style="font-size: 0.7rem; margin-top: 6px;">基于AI实时微表情/语音特征模型（演示数据）</p>
+            </div>
+            <div class="ai-insight">
+                <div class="insight-item">
+                    <div class="insight-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="insight-text">
+                        <strong>应激等级评估</strong>
+                        <div class="stress-level">
+                            <span>紧张指数：</span> 高危 (82% 置信度)
+                            <div class="progress-bar"><div class="progress-fill" style="width: 82%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-icon"><i class="fas fa-comment-dots"></i></div>
+                    <div class="insight-text">
+                        <strong>关键矛盾点</strong>
+                        <p>嫌疑人对车辆轨迹回答前后矛盾，时间线存在3处缺口，建议出示C栋监控截图。</p>
+                    </div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-icon"><i class="fas fa-lightbulb"></i></div>
+                    <div class="insight-text">
+                        <strong>审讯策略建议</strong>
+                        <p>切换“证据突破”模式，强化手机基站定位信息，嫌疑人心理防线松动概率↑34%</p>
+                    </div>
+                </div>
+            </div>
+            <!-- 证据链卡片区域 -->
+            <div class="evidence-strip">
+                <div class="evidence-card"><i class="fas fa-video"></i> 监控抓拍<br>匹配度96%</div>
+                <div class="evidence-card"><i class="fas fa-map-marker-alt"></i> 电子围栏<br>轨迹重叠</div>
+                <div class="evidence-card"><i class="fas fa-file-signature"></i> 前科记录<br>类案模式</div>
+            </div>
+            <div style="padding: 8px 24px 20px;">
+                <div style="background: #041a2e; border-radius: 20px; padding: 12px;">
+                    <i class="fas fa-database"></i> 知识图谱检索: 相似案件作案手法比对完成 <span style="color:#0af;">3起关联案件</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <div>© 2026 公安审讯辅助系统 · 智慧警务演示平台 | 科技强警 数据赋能 | 本界面为模拟审讯辅助工具，所有对话及数据均为演示样例</div>
+        <div style="margin-top: 8px;"><i class="fas fa-lock"></i> 加密传输 | 符合公安信息安全规范（模拟）</div>
+    </div>
+</footer>
+
+<script>
+    (function() {
+        // 获取DOM元素
+        const chatContainer = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendMsgBtn');
+        const fakeVoiceBtn = document.getElementById('fakeVoiceBtn');
+
+        // 辅助函数: 添加新消息到对话框 (警察或嫌疑人模式, 默认警察消息)
+        function addMessage(role, text, isPolice = true) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isPolice ? 'police' : 'suspect'}`;
+            const avatarIcon = isPolice ? '<i class="fas fa-user-shield"></i>' : '<i class="fas fa-user-secret"></i>';
+            messageDiv.innerHTML = `
+                <div class="msg-avatar">${avatarIcon}</div>
+                <div class="msg-bubble">
+                    <div class="msg-text">${escapeHtml(text)}</div>
+                    <div class="msg-time">${getCurrentTime()}</div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            // 滚动到底部
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 辅助系统消息 (居中提示)
+        function addSystemMessage(text) {
+            const sysDiv = document.createElement('div');
+            sysDiv.className = "message system";
+            sysDiv.style.justifyContent = "center";
+            sysDiv.innerHTML = `
+                <div class="msg-bubble" style="background: #0a2c44; text-align: center; max-width: 90%;">
+                    <div class="msg-text"><i class="fas fa-robot"></i> ${escapeHtml(text)}</div>
+                </div>
+            `;
+            chatContainer.appendChild(sysDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+        }
+
+        // 发送消息逻辑 
+        function sendMessage() {
+            let msg = messageInput.value.trim();
+            if (msg === "") {
+                // 模拟空语音提醒
+                addSystemMessage("请通过键盘输入审讯问题，或使用语音贴图按键");
+                return;
+            }
+            // 添加警察消息
+            addMessage("警察", msg, true);
+            messageInput.value = '';
+
+            // 模拟嫌疑人的智能应答(基于关键词辅助应答)
+            setTimeout(() => {
+                let reply = "";
+                if (msg.includes("证据") || msg.includes("监控") || msg.includes("录像")) {
+                    reply = "（低头沉默片刻）我…我真的没有做，可能是监控有问题。";
+                } else if (msg.includes("手机") || msg.includes("定位")) {
+                    reply = "那个手机那天我可能落在车上了，不是我本人使用...";
+                } else if (msg.includes("坦白") || msg.includes("自首")) {
+                    reply = "（紧张）给我点时间，让我想一想。";
+                } else {
+                    reply = "我不太清楚，我要求律师在场。";
+                }
+                addMessage("嫌疑人", reply, false);
+                // 辅助系统自动提示：根据回复触发心理评估更新（仅前端模拟更新右侧压力条）
+                updateStressMeter();
+                // 添加一条辅助系统动态标注
+                addSystemMessage("智能分析: 嫌疑人出现回避性话术，建议出示电子证据。");
+            }, 800);
+        }
+
+        // 模拟更新压力条数值 (增加动态视觉)
+        function updateStressMeter() {
+            const fillBar = document.querySelector('.progress-fill');
+            if (fillBar) {
+                let currentWidth = parseInt(fillBar.style.width);
+                if (isNaN(currentWidth)) currentWidth = 82;
+                let newStress = Math.min(96, currentWidth + Math.floor(Math.random() * 6));
+                fillBar.style.width = newStress + '%';
+                // 动态改变颜色
+                if (newStress > 88) {
+                    fillBar.style.background = "linear-gradient(90deg, #ff4d4d, #ff9900)";
+                }
+                const stressSpan = document.querySelector('.stress-level span');
+                if (stressSpan) stressSpan.innerHTML = `紧张指数：高危 (${newStress}% 置信度)`;
+            }
+        }
+
+        // 假语音贴图按键的交互: 展示模拟语音输入的toast或添加一条提示（完全贴图模拟）
+        function fakeVoiceAction() {
+            // 模拟语音识别动画效果 展示假对话框
+            addSystemMessage("🎙️ 语音输入贴图模拟：正在唤醒语音识别引擎（演示模式）· 请使用文字输入替代");
+            // 额外震动反馈效果
+            const btn = fakeVoiceBtn;
+            btn.style.transform = "scale(0.97)";
+            setTimeout(() => { btn.style.transform = ""; }, 150);
+            // 在右侧提示区增加小提示（可选，模拟）
+            const insightDiv = document.querySelector('.ai-insight');
+            if (insightDiv) {
+                const tempHint = document.createElement('div');
+                tempHint.className = "insight-item";
+                tempHint.style.background = "rgba(0,100,200,0.2)";
+                tempHint.style.borderRadius = "20px";
+                tempHint.style.padding = "8px";
+                tempHint.innerHTML = `<div><i class="fas fa-waveform"></i> 语音贴图激活 · 语音识别演示</div>`;
+                insightDiv.appendChild(tempHint);
+                setTimeout(() => tempHint.remove(), 2500);
+            }
+        }
+
+        // 初始化时滚动条到底部
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // 绑定事件
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        fakeVoiceBtn.addEventListener('click', fakeVoiceAction);
+
+        // 页面加载完成后滚动到底部
+        scrollToBottom();
+        // 初始加载完毕后主动加一条后台提示：语音按钮为贴图示意
+        setTimeout(() => {
+            addSystemMessage("语音输入按键，展示审讯辅助系统概念设计。所有交互仅用于演示。");
+        }, 1000);
+    })();
+</script>
+</body>
+</html>
